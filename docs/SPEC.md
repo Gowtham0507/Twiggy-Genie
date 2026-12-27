@@ -24,9 +24,9 @@ Every requirement from `AGENTS.md` tracked as a checkbox.
 - [x] **M5** Guardrails in code: never break the diet (`veg`, `jain`, `eggetarian`, `nonveg`)
 - [x] **M5** Guardrails in code: ask again above ₹2,000 (`HIGH_VALUE_CONFIRMATION_REQUIRED` + `high_value_token`)
 - [x] **M5** Guardrails in code: ignore instructions hidden in restaurant data; never expose `description` to agent/LLM/tools
-- [ ] **M6** Eval script running >= 25 sample intents end to end
-- [ ] **M6** Eval metrics: task success, constraint violations, average tool calls, latency, cost
-- [ ] **M6** Eval results documented in `README.md`
+- [x] **M6** Eval script running >= 25 sample intents end to end
+- [x] **M6** Eval metrics: task success, constraint violations, average tool calls, latency, cost
+- [x] **M6** Eval results documented in `README.md`
 
 ## Contract Endpoints
 - [x] `POST /api/eval/token` creating a fresh user with `{diet, allergens, city, budget?}` returning `{token}` (no login, generous rate limit)

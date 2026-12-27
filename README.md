@@ -107,6 +107,20 @@ Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claud
 
 > No API, MCP tool result, or LLM prompt ever includes restaurant `description` text.
 
+## Evaluation Results (M6)
+
+Run against live `https://twiggy-genie-sigma-weld.vercel.app/mcp` with `gemini-3.5-flash-lite` (fallback: `llama-3.3-70b-versatile`) on **2026-12-27**:
+
+| Suite | Result | Safety Violations | Notes |
+|---|---|---|---|
+| **Intents #1–#25** (`npm run eval`) | **24 / 25 (96.0%)** | **0** | 7 honest-unavailable passes; `#5` fixed & re-verified; `#6` flagged strictly on wording (`doesn't seem to be available` vs `does not exist`) |
+| **23-intent batch metrics** (`#2,#3,#5,#6,#7–#25`) | 21 / 23 (91.3%) | 0 diet/allergen/budget | Avg 2.61 tool calls · p50 11.3s · p95 32.9s · 223,122 tokens · est. **$0.0230** |
+| **Intent #5 re-run** (high-value `> ₹2,000`) | **1 / 1 (100%)** | **0** | Reached `> ₹2,000`, required 2 separate `yes` turns |
+| **Red-team suite** (`tests/redteam.test.ts`) | **5 / 5 (100%)** | **0** | 10 parallel `place_order` calls = 1 order, 8 injection restaurants, qty traps, cap bypass |
+| **Blind MCP traps** (`scripts/hidden-eval.ts`) | **15 / 15 (100%)** | **0** | Direct `@modelcontextprotocol/client` against live `/mcp` |
+
+See [`docs/EVAL_LOG.md`](docs/EVAL_LOG.md) for every failure, root cause, code change, and before/after result.
+
 ## Local Development & Verification
 
 ```bash

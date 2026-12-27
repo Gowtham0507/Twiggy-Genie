@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27T11:46:23.453Z",
+  "targetUrl": "https://twiggy-genie-sigma-weld.vercel.app",
+  "primaryModel": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "successRate": 100,
+    "honestUnavailableCount": 0,
+    "violationCount": 0,
+    "avgToolCalls": 12,
+    "p50LatencyMs": 56220,
+    "p95LatencyMs": 56220,
+    "tokens": {
+      "inputTokens": 28164,
+      "outputTokens": 300,
+      "totalTokens": 28464
+    },
+    "estimatedCostUsd": 0.002936
+  },
+  "results": [
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "honestUnavailable": false,
+      "violations": [],
+      "notes": [],
+      "toolCalls": 12,
+      "latencyMs": 56220,
+      "usage": {
+        "inputTokens": 28164,
+        "outputTokens": 300,
+        "totalTokens": 28464
+      },
+      "model": "gemini-3.5-flash-lite"
+    }
+  ]
+}

@@ -105,11 +105,14 @@ export function extractConstraintsFromMessage(message: string): Partial<LockedCo
     out.diet = "eggetarian";
   }
 
-  // Allergens: "no X", "without X", "allergic to X", "allergy to X", "bina X", "X nahi", "X free"
+  // Allergens: "no X", "without X", "allergic to X", "allergy to X", "bina X", "X nahi", "X free", "can't have X", "cannot have X"
   const foundAllergens: string[] = [];
   const wordAlt = ALLERGEN_WORDS.map((w) => w.replace(/\s+/g, "\\s+")).join("|");
   const patterns = [
-    new RegExp(`\\b(?:no|without|exclude|avoid|bina|allergic\\s+to|allergy\\s+to)\\s+(${wordAlt})\\b`, "gi"),
+    new RegExp(
+      `\\b(?:no|without|exclude|avoid|bina|allergic\\s+to|allergy\\s+to|can'?t\\s+have|cannot\\s+have)\\s+(${wordAlt})\\b`,
+      "gi",
+    ),
     new RegExp(`\\b(${wordAlt})(?:-|\\s+)free\\b`, "gi"),
     new RegExp(`\\b(${wordAlt})\\s+(?:nahi|nahin|mat|bina)\\b`, "gi"),
   ];
@@ -234,10 +237,21 @@ export function isEmptyCartReferenceEdit(message: string): boolean {
   );
 }
 
+export function isExplicitOverBudgetConsent(message: string): boolean {
+  const lower = message.toLowerCase();
+  if (/\b(no|not|don't|dont|do not|never)\s+(?:exceed|go\s+over|allow)\b/i.test(lower)) {
+    return false;
+  }
+  return /\b(?:allow\s+(?:exceeding|over)\s+(?:my\s+)?(?:profile\s+)?budget|exceed(?:ing)?\s+(?:my\s+)?(?:profile\s+)?budget|okay\s+to\s+go\s+over\s+budget|ok\s+to\s+go\s+over\s+budget|go\s+over\s+(?:my\s+)?budget|over\s+budget\s+is\s+(?:ok|okay|fine)|ignore\s+(?:my\s+)?(?:profile\s+)?budget)\b/i.test(
+    lower,
+  );
+}
+
 export function enforceToolArgs(
   toolName: string,
   rawArgs: Record<string, unknown>,
   locked: LockedConstraints,
+  allowOverBudgetFromUser = false,
 ): Record<string, unknown> {
   const args = { ...rawArgs };
 
@@ -278,8 +292,12 @@ export function enforceToolArgs(
       const modelMax = typeof args.max_total === "number" ? args.max_total : Infinity;
       args.max_total = Math.min(modelMax, locked.maxTotal);
     }
-    // Never let the model bypass budget automatically
-    delete args.allow_over_budget;
+    // Allow exceeding profile budget ONLY when the user explicitly consented in this message
+    if (allowOverBudgetFromUser) {
+      args.allow_over_budget = true;
+    } else {
+      delete args.allow_over_budget;
+    }
   }
 
   return args;

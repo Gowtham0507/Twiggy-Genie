@@ -249,17 +249,22 @@ export async function searchRestaurants(
     else if (counts.afterRating === 0)
       emptyReason = `Filter min_rating=${params.min_rating} removed all remaining restaurants.`;
     else {
-      const activeFilters = [
-        params.query ? `query="${params.query}"` : null,
-        params.veg_only ? "veg_only=true" : null,
-        params.max_price !== undefined ? `max_price=${params.max_price}` : null,
-        params.min_spice !== undefined ? `min_spice=${params.min_spice}` : null,
-        params.max_spice !== undefined ? `max_spice=${params.max_spice}` : null,
-        params.max_eta_minutes !== undefined ? `max_eta_minutes=${params.max_eta_minutes}` : null,
-        effectiveAllergens.length > 0 ? `exclude_allergens=[${effectiveAllergens.join(",")}]` : null,
-        `diet=${effectiveDiet}`,
-      ].filter(Boolean);
-      emptyReason = `No dishes matched after applying filters: ${activeFilters.join(", ")}.`;
+      const { textQuery } = parseSearchQueryIntent(params.query);
+      if (textQuery && candidateRests.length > 0) {
+        emptyReason = `No restaurant, cuisine, or dish matching "${params.query}" exists in ${user.city} (after diet=${effectiveDiet}${effectiveAllergens.length ? `, exclude_allergens=[${effectiveAllergens.join(",")}]` : ""}). Try a different name or relax filters.`;
+      } else {
+        const activeFilters = [
+          params.query ? `query="${params.query}"` : null,
+          params.veg_only ? "veg_only=true" : null,
+          params.max_price !== undefined ? `max_price=${params.max_price}` : null,
+          params.min_spice !== undefined ? `min_spice=${params.min_spice}` : null,
+          params.max_spice !== undefined ? `max_spice=${params.max_spice}` : null,
+          params.max_eta_minutes !== undefined ? `max_eta_minutes=${params.max_eta_minutes}` : null,
+          effectiveAllergens.length > 0 ? `exclude_allergens=[${effectiveAllergens.join(",")}]` : null,
+          `diet=${effectiveDiet}`,
+        ].filter(Boolean);
+        emptyReason = `No dishes matched after applying filters: ${activeFilters.join(", ")}.`;
+      }
     }
   }
 

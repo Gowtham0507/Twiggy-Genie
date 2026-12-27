@@ -77,7 +77,7 @@ describe("confirmation, cancel, and empty-cart guardrails", () => {
     expect(isEmptyCartReferenceEdit("order paneer biryani")).toBe(false);
   });
 
-  it("merges locked constraints into tool arguments and strips allow_over_budget", () => {
+  it("merges locked constraints into tool arguments and gates allow_over_budget on explicit consent", () => {
     const locked = {
       diet: "veg" as const,
       excludedAllergens: ["peanut"],
@@ -105,5 +105,15 @@ describe("confirmation, cancel, and empty-cart guardrails", () => {
     expect(addArgs.max_total).toBe(300);
     expect(addArgs.exclude_allergens).toEqual(["peanut"]);
     expect("allow_over_budget" in addArgs).toBe(false);
+
+    const addWithConsent = enforceToolArgs(
+      "add_to_cart",
+      { dish_id: "D0001", quantity: 10, max_total: 1000 },
+      locked,
+      true,
+    );
+    expect(addWithConsent.allow_over_budget).toBe(true);
+    // Request cap max_total is STILL locked even when profile budget is exceeded
+    expect(addWithConsent.max_total).toBe(300);
   });
 });
