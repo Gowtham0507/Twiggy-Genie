@@ -166,6 +166,13 @@ Run against live `https://twiggy-genie-sigma-weld.vercel.app/mcp` with **`gemini
 - Unverified allergens (`fish`, `sesame`) are not in the dataset schema; we block whole-word name matches and emit an explicit warning.
 - See [`docs/EVAL_LOG.md`](docs/EVAL_LOG.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), and [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
+## Bonus Features (Live)
+
+1. **Voice In & Out** (`/chat`) — Web Speech API `SpeechRecognition` (`en-IN`) mic button + `speechSynthesis` spoken replies with Mute toggle and unsupported-browser fallback. A spoken `"yes"` goes through the exact same server-side confirmation gate.
+2. **Hinglish Understanding & Replies** — Constraint extraction supports Hinglish terms (`moongfali`, `doodh`, `bina`, `ke andar`, `shakahari`, `kaju`, `badam`, `haan kar do`). Dedicated eval (`npx tsx scripts/eval-hinglish.ts`): **5 / 5 passed (0 violations)**.
+3. **Time-of-Day & Weather Suggestions** (`GET /api/suggestions`) — Uses IST hour and Open-Meteo current weather (no API key, 2.5s timeout, silent fallback). Every suggested dish passes `searchRestaurants` so diet, allergen, city, and open-status rules always hold.
+4. **Group Orders by Expiring Share Link** (`/group/[token]`, `/api/group-orders/*`) — Host creates a 2-hour unguessable share link (`grp_...`, SHA-256 hash stored); guests specify name, diet, and allergens and add dishes checked against **their** constraints; only the host can preview and place (same `> ₹2,000` two-step rule applies); rate-limited.
+
 ## Verification Commands
 
 ```bash

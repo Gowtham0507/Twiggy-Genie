@@ -15,6 +15,13 @@
       "when": 1798359836505,
       "tag": "0001_ambitious_miracleman",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798372381265,
+      "tag": "0002_narrow_quentin_quire",
+      "breakpoints": true
     }
   ]
 }

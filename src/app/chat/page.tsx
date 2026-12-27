@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { SafeText } from "@/components/SafeText";
+import { VoiceControls, speakText } from "@/components/VoiceControls";
 
 interface ToolTraceItem {
   name: string;
@@ -138,6 +139,10 @@ export default function ChatPage() {
 
   const [liveOrder, setLiveOrder] = useState<LiveOrder | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [voiceMuted, setVoiceMuted] = useState(true);
+  const [suggestionsCtx, setSuggestionsCtx] = useState<{ label: string; weather: string | null } | null>(null);
+  const [suggestions, setSuggestions] = useState<Array<{ dish_id: string; dish_name: string; restaurant_name: string; price: number; prompt: string }>>([]);
+  const [groupLink, setGroupLink] = useState<string | null>(null);
   const sseRef = useRef<EventSource | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -181,6 +186,13 @@ export default function ChatPage() {
           return;
         }
         await refreshCart();
+        fetch("/api/suggestions")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d?.context) setSuggestionsCtx({ label: d.context.label, weather: d.context.weather });
+            if (Array.isArray(d?.suggestions)) setSuggestions(d.suggestions);
+          })
+          .catch(() => {});
         const cRes = await fetch("/api/chats");
         const cData = cRes.ok ? await cRes.json() : { chats: [] };
         const existing = (cData.chats ?? []) as ChatSummary[];
@@ -357,6 +369,7 @@ export default function ChatPage() {
             setPendingPreview(ev.state?.pendingPreview ?? null);
             setStreamingText("");
             setStreamingTools([]);
+            speakText(ev.text ?? accText, voiceMuted);
             void refreshCart();
             const listRes = await fetch("/api/chats");
             if (listRes.ok) {
@@ -506,6 +519,26 @@ export default function ChatPage() {
                     </button>
                   ))}
                 </div>
+                {suggestions.length > 0 && (
+                  <div style={{ marginTop: 14, borderTop: "1px solid var(--border)", paddingTop: 12 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-muted)", marginBottom: 8 }}>
+                      {suggestionsCtx?.label ?? "Suggested for right now"}
+                      {suggestionsCtx?.weather ? ` · ${suggestionsCtx.weather}` : ""}
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {suggestions.map((s) => (
+                        <button
+                          key={s.dish_id}
+                          type="button"
+                          className="chip-btn"
+                          onClick={() => void sendMessage(s.prompt)}
+                        >
+                          {s.dish_name} · ₹{s.price}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -695,15 +728,22 @@ export default function ChatPage() {
               void sendMessage(input);
             }}
           >
-            <div style={{ display: "flex", gap: 8, maxWidth: 820, margin: "0 auto" }}>
+            <div style={{ display: "flex", gap: 8, maxWidth: 820, margin: "0 auto", alignItems: "center", flexWrap: "wrap" }}>
+              <VoiceControls
+                disabled={streaming}
+                muted={voiceMuted}
+                onToggleMute={() => setVoiceMuted((m) => !m)}
+                onTranscript={(text) => void sendMessage(text)}
+              />
               <input
                 type="text"
                 className="input"
+                style={{ flex: 1, minWidth: 180 }}
                 aria-label="Message Genie"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={streaming}
-                placeholder="Ask Genie (e.g. spicy veg under ₹300, no peanuts)..."
+                placeholder="Ask Genie (English / Hinglish)..."
               />
               <button type="submit" disabled={streaming || !input.trim()} className="btn btn-primary">
                 {streaming ? "..." : "Send"}
@@ -751,6 +791,33 @@ export default function ChatPage() {
                   <div style={{ color: "var(--ink-muted)" }}>
                     {cart.restaurant.cuisine} · {cart.restaurant.city}
                   </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ marginTop: 8, width: "100%" }}
+                    onClick={async () => {
+                      const res = await fetch("/api/group-orders", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ restaurant_id: cart.restaurant!.id }),
+                      });
+                      const data = await res.json();
+                      if (res.ok && data.share_url) {
+                        setGroupLink(data.share_url);
+                        void navigator.clipboard?.writeText(data.share_url);
+                      }
+                    }}
+                  >
+                    Create group order link
+                  </button>
+                  {groupLink && (
+                    <div style={{ marginTop: 6, fontSize: 11, wordBreak: "break-all" }}>
+                      Share link copied:{" "}
+                      <Link href={groupLink} style={{ color: "var(--brand)", fontWeight: 600 }}>
+                        Open group order
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
 

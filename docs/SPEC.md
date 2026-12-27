@@ -45,8 +45,8 @@ Every requirement from `AGENTS.md` audited against real code and verification ou
 - [x] `docs/WALKTHROUGH.md` with exact file/line references and real eval failure
 - [x] Secret scan across entire git history: 0 secrets found
 
-## Bonus (Prompt 7 Part B — in progress)
-- [ ] Voice in and out (Web Speech API, mute, unsupported fallback, same confirmation gate)
-- [ ] Hinglish evals (5 dedicated intents reported separately)
-- [ ] Suggestions by IST time of day and weather (Open-Meteo, no key, silent fallback)
-- [ ] Group orders by expiring share link (per-guest diet/allergen check, host-only preview/place, ₹2,000 rule)
+## Bonus (Prompt 7 Part B — complete)
+- [x] Voice in and out (`src/components/VoiceControls.tsx` — Web Speech API, mute, unsupported fallback, same confirmation gate)
+- [x] Hinglish evals (`scripts/eval-hinglish.ts` — **5/5 passed**, 0 violations)
+- [x] Suggestions by IST time of day and weather (`src/app/api/suggestions/route.ts` — Open-Meteo, no key, silent fallback)
+- [x] Group orders by expiring share link (`src/server/domain/group.ts`, `/api/group-orders/*`, `/group/[token]`, `tests/group.test.ts` — per-guest checks, host-only preview/place, ₹2,000 rule)

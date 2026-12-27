@@ -361,3 +361,50 @@ export const rateLimits = pgTable(
   },
   (table) => [primaryKey({ columns: [table.key, table.windowStart] })],
 );
+
+export const groupOrders = pgTable(
+  "group_orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tokenHash: text("token_hash").notNull().unique(),
+    hostUserId: uuid("host_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "restrict" }),
+    city: text("city").notNull(),
+    title: text("title").notNull().default("Group Order"),
+    status: text("status").notNull().default("OPEN"), // OPEN | PLACED | EXPIRED
+    orderId: text("order_id").references(() => orders.id, { onDelete: "set null" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("group_orders_host_idx").on(table.hostUserId)],
+);
+
+export const groupOrderItems = pgTable(
+  "group_order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    groupOrderId: uuid("group_order_id")
+      .notNull()
+      .references(() => groupOrders.id, { onDelete: "cascade" }),
+    guestName: text("guest_name").notNull(),
+    guestDiet: dietEnum("guest_diet").notNull().default("veg"),
+    guestAllergens: text("guest_allergens")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    dishId: text("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "restrict" }),
+    quantity: integer("quantity").notNull(),
+    unitPriceSnapshot: integer("unit_price_snapshot").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("group_order_items_group_idx").on(table.groupOrderId),
+    check("group_order_items_qty_range", sql`${table.quantity} >= 1 AND ${table.quantity} <= 50`),
+  ],
+);
