@@ -120,7 +120,7 @@ export function RazorpayUpiModal({
       };
       setCaptured(result);
       setPhase("captured");
-      setTimeout(() => onSuccess(result), 700);
+      setTimeout(() => onSuccess(result), 1450);
     } catch {
       setPhase("idle");
       setError("Network error while simulating UPI payment.");
@@ -181,10 +181,14 @@ export function RazorpayUpiModal({
           )}
 
           {phase === "processing" && (
-            <div style={{ textAlign: "center", padding: "28px 0" }}>
-              <div className="spinner" aria-hidden="true" />
-              <div style={{ fontWeight: 700, fontSize: 15, marginTop: 12 }}>
-                Awaiting simulated UPI confirmation...
+            <div style={{ textAlign: "center", padding: "24px 0" }}>
+              <div className="rzp-coin-stage" aria-hidden="true">
+                <div className="rzp-coin rzp-coin-spin">
+                  <span className="rzp-coin-face">₹</span>
+                </div>
+              </div>
+              <div style={{ fontWeight: 700, fontSize: 15, marginTop: 14 }}>
+                Processing Razorpay UPI payment...
               </div>
               <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 4 }}>
                 Order {rzpOrderId} · {tab === "intent" ? selectedApp.replace("_", " ") : vpa}
@@ -193,18 +197,26 @@ export function RazorpayUpiModal({
           )}
 
           {phase === "captured" && captured && (
-            <div style={{ textAlign: "center", padding: "24px 0" }}>
-              <div className="rzp-check-circle" aria-hidden="true">
-                ✓
+            <div style={{ textAlign: "center", padding: "20px 0" }}>
+              <div className="rzp-coin-stage" aria-hidden="true">
+                <span className="rzp-spark rzp-spark-1" />
+                <span className="rzp-spark rzp-spark-2" />
+                <span className="rzp-spark rzp-spark-3" />
+                <span className="rzp-spark rzp-spark-4" />
+                <span className="rzp-spark rzp-spark-5" />
+                <span className="rzp-spark rzp-spark-6" />
+                <div className="rzp-coin rzp-coin-success">
+                  <span className="rzp-coin-face">✓</span>
+                </div>
               </div>
-              <div style={{ fontWeight: 800, fontSize: 17, color: "var(--veg)", marginTop: 10 }}>
-                UPI Payment Captured (Mock)
+              <div style={{ fontWeight: 800, fontSize: 18, color: "var(--veg)", marginTop: 12 }}>
+                ₹{amount} Paid via UPI (Mock)
               </div>
               <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 6, fontFamily: "monospace" }}>
                 {captured.payment_id}
               </div>
               <div style={{ fontSize: 12, color: "var(--ink-secondary)", marginTop: 4 }}>
-                Placing your Twiggy order now...
+                Verified! Placing your Twiggy order now...
               </div>
             </div>
           )}

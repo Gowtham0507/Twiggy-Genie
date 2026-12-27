@@ -242,8 +242,34 @@ export default function HomePage() {
             >
               Start ordering with Genie
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ width: "100%", marginTop: 8, background: "rgba(255,255,255,0.14)", color: "#fff", borderColor: "rgba(255,255,255,0.28)" }}
+              onClick={() => handleOrderClick("/group", "Log in to start a Group Order")}
+            >
+              Start Group Order
+            </button>
             {!user && (
-              <div style={{ fontSize: 11, color: "#d6d3d1", marginTop: 10 }}>
+              <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+                <Link
+                  href="/login"
+                  className="btn btn-sm"
+                  style={{ flex: 1, background: "#fff", color: "#1c1917", fontSize: 12 }}
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="btn btn-sm"
+                  style={{ flex: 1, background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.45)", fontSize: 12 }}
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
+            {!user && (
+              <div style={{ fontSize: 11, color: "#d6d3d1", marginTop: 8 }}>
                 Demo: <strong>demo@twiggy.app</strong> / <strong>twiggy-demo-2026</strong>
               </div>
             )}
@@ -447,6 +473,18 @@ export default function HomePage() {
                     >
                       {r.is_open ? "View Menu & Order" : "Closed · View Menu"}
                     </button>
+                    {r.is_open && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        title="Start a shared group order for this restaurant"
+                        onClick={() =>
+                          handleOrderClick("/group", `Log in to start a group order at ${r.name}`)
+                        }
+                      >
+                        Group
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -459,7 +497,8 @@ export default function HomePage() {
           <div>
             Twiggy Genie · Commerce API + Remote MCP Server (<code>/mcp</code>) + Genie AI Agent
           </div>
-          <div style={{ display: "flex", gap: 14 }}>
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <Link href="/group" style={{ textDecoration: "underline" }}>Group Orders</Link>
             <Link href="/profile" style={{ textDecoration: "underline" }}>MCP Token &amp; Setup</Link>
             <Link href="/orders" style={{ textDecoration: "underline" }}>Track Orders</Link>
             <Link href="/login" style={{ textDecoration: "underline" }}>Demo Login</Link>

@@ -66,6 +66,12 @@ export function Navbar() {
           >
             Restaurants
           </Link>
+          <Link
+            href="/group"
+            className={`nav-link ${pathname?.startsWith("/group") ? "nav-link-active" : ""}`}
+          >
+            Group Order
+          </Link>
           {user ? (
             <>
               <Link
