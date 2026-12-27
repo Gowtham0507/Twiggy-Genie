@@ -399,9 +399,9 @@ export function parseSearchQueryIntent(rawQuery?: string): ParsedSearchQuery {
     q = q.replace(/\b(lunch|dinner|main|mains|meal)\b/gi, " ");
   }
 
-  // Strip generic filler words that never appear literally in dish names
+  // Strip generic filler words & constraint adjectives that never appear literally in dish names
   q = q
-    .replace(/\b(something|anything|food|dish|dishes|item|items|order|get|me|a|an|the|for)\b/gi, " ")
+    .replace(/\b(something|anything|food|dish|dishes|item|items|order|get|me|a|an|the|for|spicy|teekha|tikha|hot|mild|light|veg|vegetarian|jain)\b/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
 

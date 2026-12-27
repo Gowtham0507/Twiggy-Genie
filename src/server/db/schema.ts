@@ -308,6 +308,29 @@ export const chats = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull().default("New chat"),
+    state: jsonb("state")
+      .$type<{
+        constraints?: {
+          diet?: "veg" | "jain" | "eggetarian" | "nonveg";
+          excludedAllergens?: string[];
+          maxTotal?: number | null;
+          maxEtaMinutes?: number | null;
+          minSpice?: number | null;
+        };
+        pendingPreview?: {
+          confirmationId: string;
+          cartHash: string;
+          total: number;
+          etaMinutes: number;
+          address: string;
+          items: Array<{ dish_id: string; name: string; quantity: number; unit_price: number; line_total: number }>;
+          expiresAt: string;
+          stage: "awaiting_first_yes" | "awaiting_high_value_yes";
+          highValueToken?: string;
+        } | null;
+      }>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

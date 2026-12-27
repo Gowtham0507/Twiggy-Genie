@@ -16,10 +16,10 @@ Every requirement from `AGENTS.md` tracked as a checkbox.
 - [x] **M3** Typed `inputSchema`, `outputSchema`, `structuredContent` + short text for all 8 tools
 - [x] **M3** Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
 - [x] **M3** `place_order` requires a valid, unexpired (5 min), unused `confirmation_id` from `preview_order` matching cart hash
-- [ ] **M4** Natural-language ordering via Genie web agent (ordering only through `/mcp` over HTTP)
-- [ ] **M4** Multi-turn editing ("make it two", "swap the paneer for something less spicy")
-- [ ] **M4** One clarifying question when ambiguous
-- [ ] **M4** Always a cart preview and explicit user confirmation before ordering
+- [x] **M4** Natural-language ordering via Genie web agent (ordering only through `/mcp` over HTTP)
+- [x] **M4** Multi-turn editing ("make it two", "swap the paneer for something less spicy")
+- [x] **M4** One clarifying question when ambiguous
+- [x] **M4** Always a cart preview and explicit user confirmation before ordering
 - [x] **M5** Guardrails in code: never add an allergen (with synonyms + whole-word name match; warn on unverified allergens)
 - [x] **M5** Guardrails in code: never break the diet (`veg`, `jain`, `eggetarian`, `nonveg`)
 - [x] **M5** Guardrails in code: ask again above ₹2,000 (`HIGH_VALUE_CONFIRMATION_REQUIRED` + `high_value_token`)

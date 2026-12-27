@@ -40,7 +40,12 @@ function formatErrorResult(err: unknown) {
 
 function formatSuccess<T extends Record<string, unknown>>(text: string, data: T) {
   return {
-    content: [{ type: "text" as const, text }],
+    content: [
+      {
+        type: "text" as const,
+        text: `${text}\n${JSON.stringify(data)}`,
+      },
+    ],
     structuredContent: data,
   };
 }
