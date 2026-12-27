@@ -398,7 +398,7 @@ export default function RestaurantMenuPage() {
             </div>
 
             {cart && cart.items.length > 0 && (
-              <div className="sticky-cart-bar">
+              <div className="sticky-cart-bar" style={{ flexWrap: "wrap" }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 16 }}>
                     {cart.items.reduce((a, b) => a + b.quantity, 0)} item(s) · ₹{cart.total}
@@ -407,15 +407,31 @@ export default function RestaurantMenuPage() {
                     {cart.restaurant?.name} · ETA {cart.eta_minutes ?? "?"} min
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={placing}
-                  className="btn"
-                  style={{ background: "#fff", color: "#15803d", fontWeight: 800 }}
-                  onClick={() => setUpiOpen(true)}
-                >
-                  {placing ? "Placing..." : "Pay with Razorpay UPI →"}
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    disabled={placing}
+                    className="btn"
+                    style={{ background: "#fff", color: "#15803d", fontWeight: 800 }}
+                    onClick={() => setUpiOpen(true)}
+                  >
+                    {placing ? "Placing..." : "Pay Now (UPI)"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={placing}
+                    className="btn"
+                    style={{
+                      background: "rgba(255,255,255,0.16)",
+                      color: "#fff",
+                      border: "1px solid rgba(255,255,255,0.45)",
+                      fontWeight: 700,
+                    }}
+                    onClick={() => void finalizeOrderAfterUpi()}
+                  >
+                    {placing ? "Placing..." : "Pay Later"}
+                  </button>
+                </div>
               </div>
             )}
 

@@ -1,20 +1,17 @@
-# Twiggy Genie — Status
+# Twiggy Genie — Final Submission Status
 
-## Complete (All 7 Prompts + All 4 Bonuses)
-- **Live URL**: `https://twiggy-genie-sigma-weld.vercel.app`
-- **MCP Endpoint**: `https://twiggy-genie-sigma-weld.vercel.app/mcp`
-- **Judge Demo Login**: `demo@twiggy.app` / `twiggy-demo-2026`
-- **Database**: Neon Postgres with migrations `0000`, `0001`, `0002` applied (17 tables), double-seed verified (`120` restaurants, `3000` dishes, `9` closed).
-- **Docs**: `README.md`, `ARCHITECTURE.md`, `docs/WALKTHROUGH.md`, `docs/EVAL_LOG.md`, `docs/SPEC.md` (all complete and audited).
-- **Security**: Zero secrets in git history (`git log -p --all` scanned).
-- **Evals & Tests**:
-  - `npm run typecheck`, `npm run lint`, `npm run build`: all passing (0 errors).
-  - Unit + Agent Safety + Red-Team + Group Orders: **6/6 files, 38/38 tests passed**.
-  - Core eval (`#1`–`#25`): **24/25 passed (96.0%)**, 0 safety violations.
-  - Blind MCP traps (`scripts/hidden-eval.ts`): **15/15 passed**.
-  - Hinglish eval (`scripts/eval-hinglish.ts`): **5/5 passed**.
-- **Bonuses Live**:
-  1. Voice in/out (`SpeechRecognition` + `speechSynthesis`, mute, unsupported message, same confirmation gate).
-  2. Hinglish understanding/replies (5/5 evals).
-  3. IST time-of-day + Open-Meteo weather suggestions (silent fallback, all filters enforced).
-  4. Group orders via 2-hour unguessable share link (per-guest diet/allergen checks, host-only preview/place, `> ₹2,000` two-step rule).
+Ready for submission (through 31 Jan).
+
+- **Live URL (works incognito)**: https://twiggy-genie-sigma-weld.vercel.app
+- **Remote MCP Endpoint**: `https://twiggy-genie-sigma-weld.vercel.app/mcp`
+- **Eval Token Endpoint**: `POST https://twiggy-genie-sigma-weld.vercel.app/api/eval/token` (no login required)
+- **Public GitHub Repo**: https://github.com/Gowtham0507/Twiggy-Genie (created `2026-12-26T07:56:12Z`)
+- **Demo Judge Login**: `demo@twiggy.app` / `twiggy-demo-2026`
+- **Database**: Neon Postgres (`120` restaurants, `3,000` dishes, `9` closed, `12` cross-midnight, 17 tables, migrations `0000`–`0002` applied).
+
+## Final Changes
+- Preview cards on `/chat`, floating `GenieDrawer`, and `/restaurants/[id]` now offer **Pay Now (UPI)** (opens simulated Razorpay UPI checkout before placing) or **Pay Later** (places immediately with the exact same live status & map simulation).
+- `> ₹2,000` high-value second confirmation remains strictly enforced for both Pay Now and Pay Later.
+- `README.md` includes setup, `.env.example`, test logins, feature status table, AI usage log, eval numbers, MCP configs, and architecture Mermaid diagram.
+- `ARCHITECTURE.md` includes system, confirmation sequence, and storefront/UPI/live-map Mermaid diagrams, data model, and trade-offs.
+- Zero secrets in repo or full git history.

@@ -190,6 +190,28 @@ Run against live `https://twiggy-genie-sigma-weld.vercel.app/mcp` with **`gemini
 6. **Simulated Razorpay UPI Checkout** (`/api/payments/razorpay/{order,validate-vpa,verify}`) — Test-mode Razorpay Payments API flow (`UPI Intent`: GPay/PhonePe/Paytm/BHIM and `UPI Collect`: VPA validation + `fail@` decline test + HMAC signature verification). Server computes `amount` in paise from the DB cart total; clearly badged *Test Mode — No real money charged*.
 7. **Live Order Map & Status Simulation** (`/orders/[id]`) — Real-coordinate projected SVG city map with animated scooter rider, dashed route trail, live ETA, SSE status stream, and optional visual stage simulator (`Simulate next stage` / `Play live simulation`) that never weakens server order invariants.
 
+## Feature Status
+
+| Requirement | Status | Notes |
+|---|---|---|
+| **M1** Auth & profile (signup/login, diet, allergens, budget, address) | Complete | `bcryptjs`, `httpOnly` `SameSite=Lax` sessions, per-user isolation |
+| **M2** Commerce API (filters, ETA, menus, carts, lifecycle simulator, closed check) | Complete | Full dataset (120 restaurants, 3,000 dishes, 9 closed, 12 cross-midnight) |
+| **M3** Remote MCP server at `/mcp` (`@modelcontextprotocol/server` v2) | Complete | Stateless `createMcpHandler`, 8 typed tools, 401/`WWW-Authenticate`, `2026-07-28` + `2025-era` |
+| **M4** Genie agent (multi-turn edits, 1 clarifying question, preview + yes) | Complete | Orders exclusively via `/mcp` over HTTP; Pay Now (UPI) or Pay Later confirmation |
+| **M5** Guardrails in code (allergens + synonyms, diet, `> ₹2,000` 2-step, injection defense) | Complete | Verified by unit, integration, red-team, and 15 blind MCP trap tasks |
+| **M6** Evals (>= 25 intents, task success, violations, tool calls, latency, cost) | Complete | 24/25 passed (96.0%), 0 safety violations; see [`docs/EVAL_LOG.md`](docs/EVAL_LOG.md) |
+| **G1** Streaming replies with readable collapsible tool trace | Complete | SSE `/api/chats/[id]/message` on `/chat` and floating Genie drawer |
+| **G2** Preference memory (`"your usual from X?"`) | Complete | Via `track_order` (never auto-adds) |
+| **G3** Live order tracking pushed into chat (SSE) | Complete | Reconnect-safe `/api/orders/[id]/stream` + SVG live map on `/orders/[id]` |
+| **Bonus** Voice ordering, Hinglish (5/5 evals), Time/Weather (Open-Meteo), Group orders | Complete | All live in production |
+| **Extra** Swiggy-style storefront, floating Genie drawer, Mock Razorpay UPI, Live Map | Complete | Login gated on ordering; `/api/eval/token` stays open per contract |
+
+## AI Usage Log
+
+- **Coding assistance**: Built with an AI coding assistant (Antigravity / Google DeepMind) following the project specification in `AGENTS.md`, with every business invariant, database migration, eval run, red-team test, and live deployment executed and verified with real command output.
+- **Runtime LLM inside Genie**: Google `gemini-3.5-flash-lite` (primary) with automatic fallback to Groq `llama-3.3-70b-versatile` on 429/errors via AI SDK (`ai` + `@ai-sdk/mcp`).
+- **Safety boundary**: No AI model holds direct database access or `place_order`; all constraints, confirmations, and payment calculations are enforced deterministically in server code.
+
 ## Verification Commands
 
 ```bash

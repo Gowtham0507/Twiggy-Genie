@@ -636,14 +636,22 @@ export default function ChatPage() {
                     Mock UPI captured: <code>{lastPayment.payment_id}</code>
                   </div>
                 )}
-                <div style={{ display: "flex", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    style={{ flex: 1 }}
+                    style={{ flex: 1, minWidth: 130 }}
                     onClick={() => setUpiOpen(true)}
                   >
-                    Pay UPI &amp; Confirm ₹{pendingPreview.total}
+                    Pay Now (UPI) · ₹{pendingPreview.total}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ flex: 1, minWidth: 110 }}
+                    onClick={() => void sendMessage("Confirm order (Pay Later)", true)}
+                  >
+                    Pay Later
                   </button>
                   <button
                     type="button"

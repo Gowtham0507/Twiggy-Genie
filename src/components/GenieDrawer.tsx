@@ -344,23 +344,36 @@ export function GenieDrawer() {
                     Mock UPI captured: <code>{lastPayment.payment_id}</code>
                   </div>
                 )}
-                <div style={{ display: "flex", gap: 6 }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    style={{ flex: 1 }}
-                    onClick={() => {
-                      if (preview.stage === "awaiting_high_value_yes") {
-                        void send("Yes, place high-value order", true);
-                      } else {
-                        setUpiOpen(true);
-                      }
-                    }}
-                  >
-                    {preview.stage === "awaiting_high_value_yes"
-                      ? `Confirm ₹${preview.total}`
-                      : `Pay UPI ₹${preview.total}`}
-                  </button>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {preview.stage === "awaiting_high_value_yes" ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ flex: 1 }}
+                      onClick={() => void send("Yes, place high-value order", true)}
+                    >
+                      Confirm ₹{preview.total}
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => setUpiOpen(true)}
+                      >
+                        Pay Now (UPI)
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ flex: 1 }}
+                        onClick={() => void send("Confirm order (Pay Later)", true)}
+                      >
+                        Pay Later
+                      </button>
+                    </>
+                  )}
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => setInput("Change ")}>
                     Change
                   </button>
