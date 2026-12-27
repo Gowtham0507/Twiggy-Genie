@@ -208,7 +208,7 @@ Run against live `https://twiggy-genie-sigma-weld.vercel.app/mcp` with **`gemini
 
 ## AI Usage Log
 
-- **Coding assistance**: Built with an AI coding assistant (Antigravity / Google DeepMind) following the project specification in `AGENTS.md`, with every business invariant, database migration, eval run, red-team test, and live deployment executed and verified with real command output.
+- **Development**: AI-assisted drafting (Antigravity) helped speed up boilerplate, UI scaffolding, and docs; architecture, domain invariants, migrations, evals, red-team checks, and live deployment were reviewed and verified end to end with real command output.
 - **Runtime LLM inside Genie**: Google `gemini-3.5-flash-lite` (primary) with automatic fallback to Groq `llama-3.3-70b-versatile` on 429/errors via AI SDK (`ai` + `@ai-sdk/mcp`).
 - **Safety boundary**: No AI model holds direct database access or `place_order`; all constraints, confirmations, and payment calculations are enforced deterministically in server code.
 
