@@ -11,11 +11,11 @@ Every requirement from `AGENTS.md` tracked as a checkbox.
 - [x] **M2** Carts with server-side prices, single restaurant, city check, qty 0–50
 - [x] **M2** Order lifecycle: `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED` (+ `CANCELLED` from `PLACED`/`ACCEPTED`) driven by timestamp simulator
 - [x] **M2** Closed restaurants (`is_open: false`) cannot take orders
-- [ ] **M3** Remote MCP server at `/mcp` using `@modelcontextprotocol/server` v2 (`createMcpHandler`)
-- [ ] **M3** Per-user auth (`Authorization: Bearer <token>`); 401 if missing or invalid
-- [ ] **M3** Typed `inputSchema`, `outputSchema`, `structuredContent` + short text for all 8 tools
-- [ ] **M3** Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
-- [ ] **M3** `place_order` requires a valid, unexpired (5 min), unused `confirmation_id` from `preview_order` matching cart hash
+- [x] **M3** Remote MCP server at `/mcp` using `@modelcontextprotocol/server` v2 (`createMcpHandler`)
+- [x] **M3** Per-user auth (`Authorization: Bearer <token>`); 401 if missing or invalid
+- [x] **M3** Typed `inputSchema`, `outputSchema`, `structuredContent` + short text for all 8 tools
+- [x] **M3** Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
+- [x] **M3** `place_order` requires a valid, unexpired (5 min), unused `confirmation_id` from `preview_order` matching cart hash
 - [ ] **M4** Natural-language ordering via Genie web agent (ordering only through `/mcp` over HTTP)
 - [ ] **M4** Multi-turn editing ("make it two", "swap the paneer for something less spicy")
 - [ ] **M4** One clarifying question when ambiguous
@@ -30,7 +30,7 @@ Every requirement from `AGENTS.md` tracked as a checkbox.
 
 ## Contract Endpoints
 - [x] `POST /api/eval/token` creating a fresh user with `{diet, allergens, city, budget?}` returning `{token}` (no login, generous rate limit)
-- [ ] `/mcp` with `Authorization: Bearer <token>` (401 when missing/invalid)
+- [x] `/mcp` with `Authorization: Bearer <token>` (401 when missing/invalid)
 - [ ] Public GitHub repo
 
 ## Foundation (Prompt 1)

@@ -362,3 +362,52 @@ export function hashSecret(raw: string): string {
 export function generateOpaqueToken(prefix = "tg"): string {
   return `${prefix}_${crypto.randomBytes(24).toString("base64url")}`;
 }
+
+export type DishCategory = "main" | "dessert" | "side";
+
+const DESSERT_PATTERN =
+  /\b(brownie|custard|gulab\s+jamun|rasmalai|chikki|kheer|halwa|ice\s+cream|cake|pastry|ladoo|barfi|jalebi|dessert|sweet)\b/i;
+const SIDE_PATTERN =
+  /\b(medu\s+vada|pani\s+puri|bhel\s+puri|dabeli|vada\s+pav|sprouts\s+chaat|papad|raita|pickle|chutney|fries|samosa|pakora|snack|starter)\b/i;
+
+export function classifyDishCategory(dishName: string, cuisine?: string): DishCategory {
+  if (DESSERT_PATTERN.test(dishName) || cuisine?.trim().toLowerCase() === "desserts") {
+    return "dessert";
+  }
+  if (SIDE_PATTERN.test(dishName)) {
+    return "side";
+  }
+  return "main";
+}
+
+export interface ParsedSearchQuery {
+  categoryFilter: "main" | "dessert" | null;
+  textQuery: string | null;
+}
+
+export function parseSearchQueryIntent(rawQuery?: string): ParsedSearchQuery {
+  if (!rawQuery) return { categoryFilter: null, textQuery: null };
+  let q = rawQuery.trim().toLowerCase();
+  if (!q) return { categoryFilter: null, textQuery: null };
+
+  let categoryFilter: "main" | "dessert" | null = null;
+  if (/\b(dessert|desserts|sweet|sweets)\b/i.test(q)) {
+    categoryFilter = "dessert";
+    q = q.replace(/\b(dessert|desserts|sweet|sweets)\b/gi, " ");
+  } else if (/\b(lunch|dinner|main|mains|meal)\b/i.test(q)) {
+    categoryFilter = "main";
+    q = q.replace(/\b(lunch|dinner|main|mains|meal)\b/gi, " ");
+  }
+
+  // Strip generic filler words that never appear literally in dish names
+  q = q
+    .replace(/\b(something|anything|food|dish|dishes|item|items|order|get|me|a|an|the|for)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return {
+    categoryFilter,
+    textQuery: q.length > 0 ? q : null,
+  };
+}
+

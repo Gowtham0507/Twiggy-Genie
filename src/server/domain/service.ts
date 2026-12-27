@@ -19,6 +19,7 @@ import {
   canCancelStatus,
   checkAllergens,
   checkDiet,
+  classifyDishCategory,
   computeCartHash,
   deriveOrderStatus,
   deriveOrderTimeline,
@@ -27,6 +28,7 @@ import {
   hashSecret,
   isRestaurantOpenNow,
   normalizeAllergens,
+  parseSearchQueryIntent,
   stricterDiet,
 } from "./rules";
 
@@ -166,7 +168,7 @@ export async function searchRestaurants(
       .where(inArray(dishes.restaurantId, restIds));
 
     const restMap = new Map(candidateRests.map((r) => [r.id, r]));
-    const q = params.query?.trim().toLowerCase();
+    const { categoryFilter, textQuery } = parseSearchQueryIntent(params.query);
 
     for (const d of allDishes) {
       const rest = restMap.get(d.restaurantId);
@@ -178,10 +180,15 @@ export async function searchRestaurants(
       if (params.min_spice !== undefined && d.spiceLevel < params.min_spice) continue;
       if (params.max_spice !== undefined && d.spiceLevel > params.max_spice) continue;
 
-      if (q) {
-        const matchesDish = d.name.toLowerCase().includes(q);
-        const matchesRest = rest.name.toLowerCase().includes(q);
-        const matchesCuisine = rest.cuisine.toLowerCase().includes(q);
+      if (categoryFilter !== null) {
+        const cat = classifyDishCategory(d.name, rest.cuisine);
+        if (cat !== categoryFilter) continue;
+      }
+
+      if (textQuery) {
+        const matchesDish = d.name.toLowerCase().includes(textQuery);
+        const matchesRest = rest.name.toLowerCase().includes(textQuery);
+        const matchesCuisine = rest.cuisine.toLowerCase().includes(textQuery);
         if (!matchesDish && !matchesRest && !matchesCuisine) continue;
       }
 

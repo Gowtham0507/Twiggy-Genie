@@ -3,11 +3,13 @@ import {
   calculateEtaMinutes,
   checkAllergens,
   checkDiet,
+  classifyDishCategory,
   computeCartHash,
   deriveOrderStatus,
   isWithinOpenHoursIST,
   normalizeAllergens,
   normalizeCity,
+  parseSearchQueryIntent,
   stricterDiet,
   canCancelStatus,
 } from "./rules";
@@ -208,5 +210,31 @@ describe("order lifecycle simulator and cancellation", () => {
     expect(canCancelStatus("OUT_FOR_DELIVERY")).toBe(false);
     expect(canCancelStatus("DELIVERED")).toBe(false);
     expect(canCancelStatus("CANCELLED")).toBe(false);
+  });
+});
+
+describe("dish category and search query intent", () => {
+  it("classifies desserts, sides, and mains accurately", () => {
+    expect(classifyDishCategory("Gulab Jamun (Regular)", "Desserts")).toBe("dessert");
+    expect(classifyDishCategory("Chocolate Brownie (Large)", "Desserts")).toBe("dessert");
+    expect(classifyDishCategory("Peanut Chikki (Combo)", "Desserts")).toBe("dessert");
+    expect(classifyDishCategory("Pani Puri (Regular)", "Street Food")).toBe("side");
+    expect(classifyDishCategory("Medu Vada (Combo)", "South Indian")).toBe("side");
+    expect(classifyDishCategory("Paneer Biryani (Large)", "Biryani")).toBe("main");
+    expect(classifyDishCategory("Dal Makhani (Regular)", "North Indian")).toBe("main");
+  });
+
+  it("extracts lunch/dinner -> main and dessert -> dessert intents", () => {
+    expect(parseSearchQueryIntent("lunch")).toEqual({ categoryFilter: "main", textQuery: null });
+    expect(parseSearchQueryIntent("dinner")).toEqual({ categoryFilter: "main", textQuery: null });
+    expect(parseSearchQueryIntent("dessert")).toEqual({ categoryFilter: "dessert", textQuery: null });
+    expect(parseSearchQueryIntent("paneer lunch")).toEqual({
+      categoryFilter: "main",
+      textQuery: "paneer",
+    });
+    expect(parseSearchQueryIntent("Chaat Hub 1")).toEqual({
+      categoryFilter: null,
+      textQuery: "chaat hub 1",
+    });
   });
 });
