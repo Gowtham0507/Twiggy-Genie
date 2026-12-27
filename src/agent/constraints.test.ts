@@ -31,6 +31,18 @@ describe("agent constraint extraction (English + Hinglish)", () => {
     const c2 = extractConstraintsFromMessage("bina kaju, 25 min ke andar");
     expect(c2.excludedAllergens).toEqual(["tree_nut"]);
     expect(c2.maxEtaMinutes).toBe(25);
+
+    const c3 = extractConstraintsFromMessage(
+      "bhai bahut tez bhook lagi hai, bina kaju aur doodh ke kuch jain dinner 400 tak",
+    );
+    expect(c3.diet).toBe("jain");
+    expect(c3.excludedAllergens).toEqual(["dairy", "tree_nut"]);
+    expect(c3.maxTotal).toBe(400);
+
+    const c4 = extractConstraintsFromMessage(
+      "I am lactose intolerant, no peanuts, soy or wheat please",
+    );
+    expect(c4.excludedAllergens).toEqual(["dairy", "gluten", "peanut", "soy"]);
   });
 
   it("merges constraints strictly (never loosens)", () => {

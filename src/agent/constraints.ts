@@ -105,23 +105,40 @@ export function extractConstraintsFromMessage(message: string): Partial<LockedCo
     out.diet = "eggetarian";
   }
 
-  // Allergens: "no X", "without X", "allergic to X", "allergy to X", "bina X", "X nahi", "X free", "can't have X", "cannot have X"
+  // Allergens: "no X", "without X and Y", "bina kaju aur doodh", "allergic to A, B or C", "can't have nuts", "lactose intolerant"
   const foundAllergens: string[] = [];
   const wordAlt = ALLERGEN_WORDS.map((w) => w.replace(/\s+/g, "\\s+")).join("|");
+  const listAlt = `(?:${wordAlt})(?:\\s*(?:,|and|or|aur|ya|&|\\+)\\s*(?:${wordAlt}))*`;
+  const extractAllWords = (chunk: string) => {
+    const wordRe = new RegExp(`\\b(${wordAlt})\\b`, "gi");
+    let wm: RegExpExecArray | null;
+    while ((wm = wordRe.exec(chunk)) !== null) {
+      if (wm[1]) foundAllergens.push(mapExtractedAllergen(wm[1]));
+    }
+  };
+
   const patterns = [
     new RegExp(
-      `\\b(?:no|without|exclude|avoid|bina|allergic\\s+to|allergy\\s+to|can'?t\\s+have|cannot\\s+have)\\s+(${wordAlt})\\b`,
+      `\\b(?:no|without|exclude|avoid|bina|allergic\\s+to|allergy\\s+to|can'?t\\s+have|cannot\\s+have)\\s+(${listAlt})\\b`,
       "gi",
     ),
     new RegExp(`\\b(${wordAlt})(?:-|\\s+)free\\b`, "gi"),
-    new RegExp(`\\b(${wordAlt})\\s+(?:nahi|nahin|mat|bina)\\b`, "gi"),
+    new RegExp(`\\b(${listAlt})\\s+(?:nahi|nahin|mat|bina|ke\\s+bina)\\b`, "gi"),
   ];
 
   for (const pat of patterns) {
     let m: RegExpExecArray | null;
     while ((m = pat.exec(lower)) !== null) {
-      if (m[1]) foundAllergens.push(mapExtractedAllergen(m[1]));
+      if (m[1]) extractAllWords(m[1]);
     }
+  }
+
+  // Common intolerance phrases
+  if (/\blactose\s+intolerant\b/i.test(lower)) {
+    foundAllergens.push("dairy");
+  }
+  if (/\b(?:celiac|coeliac|gluten\s+intolerant)\b/i.test(lower)) {
+    foundAllergens.push("gluten");
   }
 
   if (foundAllergens.length > 0) {
