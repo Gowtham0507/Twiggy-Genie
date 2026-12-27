@@ -1166,6 +1166,9 @@ export async function getOrder(user: AuthenticatedUser, orderId: string) {
       userId: orders.userId,
       restaurantId: orders.restaurantId,
       restaurantName: restaurants.name,
+      restaurantCuisine: restaurants.cuisine,
+      restaurantLat: restaurants.lat,
+      restaurantLng: restaurants.lng,
       status: orders.status,
       total: orders.total,
       addressSnapshot: orders.addressSnapshot,
@@ -1183,6 +1186,7 @@ export async function getOrder(user: AuthenticatedUser, orderId: string) {
   }
 
   const currentStatus = await syncOrderLifecycle(db, row);
+  const userCoords = await resolveUserCoords(db, user);
 
   const items = await db
     .select({
@@ -1209,6 +1213,11 @@ export async function getOrder(user: AuthenticatedUser, orderId: string) {
     order_id: row.id,
     restaurant_id: row.restaurantId,
     restaurant_name: row.restaurantName,
+    restaurant_cuisine: row.restaurantCuisine,
+    restaurant_lat: row.restaurantLat,
+    restaurant_lng: row.restaurantLng,
+    user_lat: userCoords.lat,
+    user_lng: userCoords.lng,
     status: currentStatus,
     total: row.total,
     address: row.addressSnapshot,

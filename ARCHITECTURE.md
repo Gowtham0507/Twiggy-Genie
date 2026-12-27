@@ -86,6 +86,22 @@ In every other case, Genie acts immediately using tools, returns a concrete prev
 - **Unverified allergens**: The dataset lacks metadata for allergens such as `fish` and `sesame`. The domain blocks whole-word dish name matches and emits an explicit warning.
 - **LLM latency / quota**: Multi-step tool-calling turns take ~10–30s p50–p95 on free-tier Gemini Flash-Lite; Groq fallback and 25/min per-user rate limits protect availability.
 
+## Storefront, Mock Razorpay UPI & Live Map Simulation
+
+```mermaid
+flowchart TB
+  Home["/ (Public Catalog Browse)"] -->|"Click Order (if logged out)"| LoginModal["Login Prompt Modal (with Demo Login)"]
+  Home -->|"Click Restaurant (logged in)"| Menu["/restaurants/:id (allowed / blocked_reasons)"]
+  Menu --> Cart["Sticky Cart Bar / Floating Genie Drawer"]
+  Cart --> Rzp["Mock Razorpay UPI Checkout (/api/payments/razorpay/*)"]
+  Rzp -->|"Server computes paise & verifies HMAC"| Place["preview_order -> place_order (FOR UPDATE)"]
+  Place --> Track["/orders/:id (SSE + LiveOrderMap SVG Rider)"]
+```
+
+- **Storefront (`/`, `/api/catalog`)**: Public browsing shows cuisines, prices, ratings, ETAs, and open/closed status across all 6 cities (never `description`). Any ordering or Genie action prompts login if unauthenticated, while `/api/eval/token` remains open per contract.
+- **Mock Razorpay UPI (`src/app/api/payments/razorpay/*`)**: Implements Razorpay's `POST /v1/orders`, `POST /v1/payments/validate/vpa`, and capture/HMAC verification payload shapes purely in test mode. MCP `place_order` remains untouched (`Total = sum(price * qty)`, no fees/tax).
+- **Live Order Map (`src/components/LiveOrderMap.tsx`)**: Projects real `restaurant_lat`/`lng` and user/city-centroid coordinates onto a crisp SVG city map with animated rider marker, driven by live SSE snapshots from `/api/orders/:id/stream`. Optional client-side stage preview controls never mutate database order status.
+
 ## Next Steps
 
 - Expand eval coverage to all 40 intents plus Hinglish & multi-turn swap regression checks.

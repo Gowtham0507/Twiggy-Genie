@@ -50,7 +50,10 @@ export default function SignupPage() {
         setError(data.message ?? "Could not create account.");
         return;
       }
-      router.push("/chat");
+      const sp = new URLSearchParams(window.location.search);
+      const next = sp.get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      router.push(safeNext);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");

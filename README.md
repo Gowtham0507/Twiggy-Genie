@@ -5,6 +5,20 @@ Constraint-safe food delivery ordering across 6 Indian cities (**Bengaluru, Mumb
 2. **Remote MCP Server (`/mcp`)** — Stateless Streamable HTTP via `@modelcontextprotocol/server` v2 (`createMcpHandler`, per-request `McpServer`, Bearer auth)
 3. **Genie Web Agent (`/chat` & `npm run chat`)** — AI SDK + `@ai-sdk/mcp` ordering **exclusively through `/mcp` over HTTP** with code-enforced guardrails
 
+## Architecture Snapshot
+
+```mermaid
+flowchart LR
+  User["User (Storefront / Genie Chat / CLI / MCP Client)"] --> UI["Swiggy-style App (/, /restaurants/:id, /orders/:id) + Floating Genie Drawer"]
+  UI --> REST["REST API (/api/*) + Mock Razorpay UPI (/api/payments/razorpay/*)"]
+  UI --> Agent["Genie Agent (src/agent/genie.ts)"]
+  Agent -->|"HTTP + short-lived Bearer token"| MCP["Remote MCP Server (/mcp)"]
+  User -->|"External MCP + Bearer token"| MCP
+  MCP --> Domain["Domain Rules (src/server/domain)"]
+  REST --> Domain
+  Domain --> DB[("Neon Postgres + Drizzle (17 tables)")]
+```
+
 ## Live Deployment & Judge Demo
 - **Web App**: https://twiggy-genie-sigma-weld.vercel.app
 - **Remote MCP Endpoint**: `https://twiggy-genie-sigma-weld.vercel.app/mcp`
@@ -172,6 +186,9 @@ Run against live `https://twiggy-genie-sigma-weld.vercel.app/mcp` with **`gemini
 2. **Hinglish Understanding & Replies** — Constraint extraction supports Hinglish terms (`moongfali`, `doodh`, `bina`, `ke andar`, `shakahari`, `kaju`, `badam`, `haan kar do`). Dedicated eval (`npx tsx scripts/eval-hinglish.ts`): **5 / 5 passed (0 violations)**.
 3. **Time-of-Day & Weather Suggestions** (`GET /api/suggestions`) — Uses IST hour and Open-Meteo current weather (no API key, 2.5s timeout, silent fallback). Every suggested dish passes `searchRestaurants` so diet, allergen, city, and open-status rules always hold.
 4. **Group Orders by Expiring Share Link** (`/group/[token]`, `/api/group-orders/*`) — Host creates a 2-hour unguessable share link (`grp_...`, SHA-256 hash stored); guests specify name, diet, and allergens and add dishes checked against **their** constraints; only the host can preview and place (same `> ₹2,000` two-step rule applies); rate-limited.
+5. **Swiggy-style Storefront + Floating Genie Drawer** (`/`, `/restaurants/[id]`) — Full restaurant browsing grid (6 cities, cuisines, Pure Veg, Under ₹300, 4.0+ rating filters, open/closed badges, `allowed`/`blocked_reasons` on menus) with login-gated ordering and a persistent floating **Ask Genie** chat drawer on every page.
+6. **Simulated Razorpay UPI Checkout** (`/api/payments/razorpay/{order,validate-vpa,verify}`) — Test-mode Razorpay Payments API flow (`UPI Intent`: GPay/PhonePe/Paytm/BHIM and `UPI Collect`: VPA validation + `fail@` decline test + HMAC signature verification). Server computes `amount` in paise from the DB cart total; clearly badged *Test Mode — No real money charged*.
+7. **Live Order Map & Status Simulation** (`/orders/[id]`) — Real-coordinate projected SVG city map with animated scooter rider, dashed route trail, live ETA, SSE status stream, and optional visual stage simulator (`Simulate next stage` / `Play live simulation`) that never weakens server order invariants.
 
 ## Verification Commands
 

@@ -42,24 +42,37 @@ export function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link href="/" className="brand-mark" aria-label="Twiggy Genie home">
-          <span className="brand-icon" aria-hidden="true">
-            t
-          </span>
-          <span>twiggy</span>
-          <span className="badge badge-brand" style={{ fontSize: 11, padding: "2px 7px" }}>
-            Genie
-          </span>
-        </Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <Link href="/" className="brand-mark" aria-label="Twiggy Genie home">
+            <span className="brand-icon" aria-hidden="true">
+              t
+            </span>
+            <span>twiggy</span>
+            <span className="badge badge-brand" style={{ fontSize: 11, padding: "2px 7px" }}>
+              Genie
+            </span>
+          </Link>
+          {user && (
+            <span className="badge" style={{ fontSize: 12 }}>
+              {user.city} · {user.diet}
+            </span>
+          )}
+        </div>
 
         <nav className="nav-links" aria-label="Main navigation">
+          <Link
+            href="/"
+            className={`nav-link ${pathname === "/" ? "nav-link-active" : ""}`}
+          >
+            Restaurants
+          </Link>
           {user ? (
             <>
               <Link
                 href="/chat"
                 className={`nav-link ${pathname?.startsWith("/chat") ? "nav-link-active" : ""}`}
               >
-                Order Chat
+                Genie Chat
               </Link>
               <Link
                 href="/orders"

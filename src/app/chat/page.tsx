@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { RazorpayUpiModal, type MockRazorpayResult } from "@/components/RazorpayUpiModal";
 import { SafeText } from "@/components/SafeText";
 import { VoiceControls, speakText } from "@/components/VoiceControls";
 
@@ -143,6 +144,8 @@ export default function ChatPage() {
   const [suggestionsCtx, setSuggestionsCtx] = useState<{ label: string; weather: string | null } | null>(null);
   const [suggestions, setSuggestions] = useState<Array<{ dish_id: string; dish_name: string; restaurant_name: string; price: number; prompt: string }>>([]);
   const [groupLink, setGroupLink] = useState<string | null>(null);
+  const [upiOpen, setUpiOpen] = useState(false);
+  const [lastPayment, setLastPayment] = useState<MockRazorpayResult | null>(null);
   const sseRef = useRef<EventSource | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -628,14 +631,19 @@ export default function ChatPage() {
                   </div>
                   <div>Address: {pendingPreview.address}</div>
                 </div>
+                {lastPayment && (
+                  <div style={{ fontSize: 12, color: "var(--veg)", marginBottom: 10 }}>
+                    Mock UPI captured: <code>{lastPayment.payment_id}</code>
+                  </div>
+                )}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button
                     type="button"
                     className="btn btn-primary"
                     style={{ flex: 1 }}
-                    onClick={() => void sendMessage("Confirm order", true)}
+                    onClick={() => setUpiOpen(true)}
                   >
-                    Confirm ₹{pendingPreview.total}
+                    Pay UPI &amp; Confirm ₹{pendingPreview.total}
                   </button>
                   <button
                     type="button"
@@ -913,6 +921,19 @@ export default function ChatPage() {
           )}
         </aside>
       </div>
+      {pendingPreview && (
+        <RazorpayUpiModal
+          open={upiOpen}
+          amount={pendingPreview.total}
+          restaurantName={cart?.restaurant?.name}
+          onClose={() => setUpiOpen(false)}
+          onSuccess={(pay) => {
+            setLastPayment(pay);
+            setUpiOpen(false);
+            void sendMessage("Confirm order", true);
+          }}
+        />
+      )}
     </>
   );
 }
