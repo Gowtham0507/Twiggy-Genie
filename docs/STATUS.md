@@ -1,54 +1,44 @@
 # Twiggy Genie — Status
 
 ## Done (Prompt 1 — Foundation + Neon DB)
-- Created `AGENTS.md` with exact binding rules.
-- Profiled `twiggy_genie_v1/` with a script (all `AGENTS.md` data facts confirmed accurate).
-- Scaffolded Next.js App Router, TypeScript strict, ESLint, Vitest, Drizzle (`node-postgres`), Zod 4.
-- Applied SQL migrations (`drizzle/0000_purple_scarecrow.sql`, `drizzle/0001_ambitious_miracleman.sql`) to Neon Postgres.
-- Ran `npm run db:seed` **twice**: both printed `Seed OK: restaurants=120, dishes=3000, closed=9`.
-- Added `.github/workflows/ci.yml`, `docs/SPEC.md`, `docs/STATUS.md`.
+- Created `AGENTS.md`, profiled `twiggy_genie_v1/`, scaffolded Next.js + TS strict + ESLint + Vitest + Drizzle (`node-postgres`) + Zod 4.
+- Applied SQL migrations (`0000`, `0001`) to Neon Postgres; double-seed verified (`120` restaurants, `3000` dishes, `9` closed).
 
 ## Done (Prompt 2 — Auth, Business Rules, Commerce API)
 - Auth, profile, MCP API tokens (SHA-256 hash only), `POST /api/eval/token`, `requireUser()`.
-- All 10 domain invariants implemented in `src/server/domain/*` and tested (including real Neon transaction fix for `HIGH_VALUE_CONFIRMATION_REQUIRED`).
-- Full REST API + reconnect-safe SSE stream (`/api/orders/:id/stream`).
+- All 10 domain invariants enforced in `src/server/domain/*`, REST API + reconnect-safe SSE stream.
 
 ## Done (Prompt 3 — Remote MCP Server + Live Vercel Deploy)
-- Installed `@modelcontextprotocol/server@2.6.0` and `@modelcontextprotocol/client@2.6.0`.
-- Built stateless `/mcp` (`src/app/mcp/route.ts` + `src/server/mcp/server.ts`) using `createMcpHandler`, `McpServer`, and `server.registerTool`:
-  - Per-request `McpServer` bound to authenticated user via `authInfo.extra.user` (zero module-level user state).
-  - Returns `401` with `WWW-Authenticate: Bearer realm="twiggy-genie"` before any tool runs; rejects untrusted `Origin` with `403`.
-  - All 8 tools return BOTH `structuredContent` and compact JSON in `content[0].text` so clients like `@ai-sdk/mcp` receive full payloads.
-  - Verified support for both `2026-07-28` modern and `2025-era` legacy requests.
-- Enhanced `search_restaurants` to handle dish, cuisine, restaurant names, `lunch`/`dinner` → mains, `dessert` → desserts, and strip constraint adjectives (`spicy`, `veg`, `jain`, `light`, etc.).
-- Deployed live to **Vercel**: `https://twiggy-genie-sigma-weld.vercel.app`
-- `npx tsx scripts/smoke.ts https://twiggy-genie-sigma-weld.vercel.app` → **`SMOKE TEST PASSED ✅`** (all 11 assertions).
+- Stateless `/mcp` (`@modelcontextprotocol/server@2.6.0`, `createMcpHandler`, `McpServer`, `registerTool`).
+- Live production URL: `https://twiggy-genie-sigma-weld.vercel.app` (`scripts/smoke.ts` passes 11/11).
 
 ## Done (Prompt 4 — Genie Agent)
-- Installed `ai@7.1.21`, `@ai-sdk/mcp@2.0.122`, `@ai-sdk/google@4.0.149`, `@ai-sdk/groq@4.0.102`.
-- Added `chats.state` JSONB column (`drizzle/0001_ambitious_miracleman.sql`) and migrated Neon Postgres.
-- Built `src/agent/constraints.ts` and `src/agent/genie.ts`:
-  - `runTurn(userId, chatId, message)` streams text & tool events, mints a short-lived Bearer token per turn, connects to `/mcp` over HTTP via `createMCPClient`, and revokes the token in `finally`.
-  - Primary model: Google **`gemini-3.5-flash-lite`** (updated from `gemini-2.5-flash`, which Google retired for new users) with **Groq `llama-3.3-70b-versatile`** fallback, 429 backoff, 30s timeout, and `isStepCount(8)` limit.
-  - Fixed AI SDK v7 streaming error handling: captures `part.type === "error"` from `fullStream` so 429 retries and fallback model switching trigger reliably.
-  - Code-enforced guardrails:
-    - Extracts English + Hinglish constraints (`moongfali`, `doodh`, `bina`, `ke andar`, `shakahari`) and merges them strictly into tool arguments.
-    - Never exposes `place_order` to the model; executes it server-side only after a prior preview, unchanged cart hash, and explicit yes (`yes`, `confirm`, `place it`, `go ahead`, `haan`, `kar do`) with no negation/change.
-    - Orders `> ₹2,000` require a second explicit yes in a later turn (`HIGH_VALUE_CONFIRMATION_REQUIRED`).
-    - Empty-cart edits (`make it two`, `swap it`, `remove that`) ask what the user means with zero model tool calls.
-    - `cancel_order` exposed only when the current message asks to cancel.
-- Added `npm run chat` (`scripts/chat.ts`) for interactive terminal ordering.
-- Tests: `src/agent/constraints.test.ts` (7/7), `tests/agent.test.ts` (4/4 mocked `MockLanguageModelV3` safety tests), `src/server/domain/rules.test.ts` (18/18), `tests/foundation.test.ts` (3/3). All `typecheck` and `lint` pass.
-- Verified **real end-to-end transcript** against live `https://twiggy-genie-sigma-weld.vercel.app/mcp`:
-  - `"order something spicy under 300 that arrives in 30 minutes, no peanuts, I'm vegetarian"` → `search_restaurants` → `add_to_cart(D2114)` → `preview_order` (₹272, 17 min, MG Road, Bengaluru) → `"yes"` → server-side `place_order` (`ORD_XHl-m_jCrAlfzjXKfiYAok1zj32w58Wq`, `PLACED`).
+- `runTurn(userId, chatId, message)` with `ai@7.1.21`, `@ai-sdk/mcp@2.0.122`, Google `gemini-3.5-flash-lite` primary + Groq `llama-3.3-70b-versatile` fallback.
+- Code-enforced guardrails (English + Hinglish constraints, `place_order` hidden from model, explicit yes + cart hash, `> ₹2,000` second confirm, empty-cart ambiguous edit short-circuit, `cancel_order` gated).
+- `npm run chat` CLI and mocked-model safety tests passing.
+
+## Done (Prompt 5 — Web App UI: M4 UI, G1, G3)
+- Warm, realistic Indian food-delivery design system (`Plus Jakarta Sans`, off-white canvas `#f8f7f4`, terracotta brand `#e14d12`, coriander veg green `#15803d`, hairline borders, zero raw HTML via `SafeText`).
+- Pages built and live:
+  - `/` (landing), `/login` (one-click demo judge fill), `/signup` (with allergen chips)
+  - `/profile` (diet, allergies, budget, address + MCP token create/list/revoke + copy-ready Cursor, Antigravity, Claude Desktop configs)
+  - `/chat` (streaming replies, collapsible tool trace with args/summary/duration/errors, preview card with **Confirm** & **Change**, separate high-value `> ₹2,000` confirmation card, live cart panel with qty `+/−`/remove + budget bar + diet/allergen badges + ETA, live SSE order status card with cancel button, mobile tabs)
+  - `/orders` and `/orders/[id]` (live SSE timeline with reconnect & cancel)
+- Chat API routes (`/api/chats`, `/api/chats/[id]`, `/api/chats/[id]/message` with 25/min per-user LLM quota rate limit).
+- Seeded demo judge account in `src/server/db/seed.ts`: `demo@twiggy.app` / `twiggy-demo-2026`.
+- Verified live on `https://twiggy-genie-sigma-weld.vercel.app`:
+  - `scripts/smoke.ts` passed (11/11).
+  - Full live HTTP walkthrough passed (all 6 UI routes 200, demo login, signup with peanut allergy, `"make it two"`, `"something nice"`, streaming order preview ₹272, live cart sync, Confirm click → `ORD_X702q7cAwf8mWzQMpaWNFj7sgVqqpVLl`, SSE live status event).
+  - *Note*: `browser` subagent could not run because `chrome_devtools` MCP was not connected in this session.
 
 ## Pending
-- Prompt 5+: Genie Web UI (streaming chat, readable tool trace, live order tracking SSE in chat), evals script (>= 25 intents + README table), `ARCHITECTURE.md`, bonus features.
+- Prompt 6: Eval script (>= 25 intents, task success, constraint violations, avg tool calls, latency, cost) + results table in `README.md`.
+- Prompt 7: `ARCHITECTURE.md`, walkthrough notes, final polish & bonus features.
 
 ## How to Run
 ```bash
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL, SESSION_SECRET, GOOGLE_GENERATIVE_AI_API_KEY, GROQ_API_KEY
+cp .env.example .env.local
 npm run db:migrate && npm run db:seed
 npm run typecheck && npm run lint && npm test && npm run build
 npx tsx scripts/smoke.ts https://twiggy-genie-sigma-weld.vercel.app

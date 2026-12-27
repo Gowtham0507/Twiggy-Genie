@@ -2,11 +2,12 @@ import "./env";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import bcrypt from "bcryptjs";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
-import { dishes, restaurants } from "./schema";
+import { dishes, profiles, restaurants, users } from "./schema";
 
 const RestaurantSchema = z.object({
   id: z.string().regex(/^R\d{3}$/),
@@ -143,6 +144,39 @@ async function main() {
     assert.equal(restaurantCount, 120, `Expected 120 restaurants, got ${restaurantCount}`);
     assert.equal(dishCount, 3000, `Expected 3000 dishes, got ${dishCount}`);
     assert.equal(closedCount, 9, `Expected 9 closed restaurants, got ${closedCount}`);
+
+    // Idempotent demo account for judges (documented on /login)
+    const demoEmail = "demo@twiggy.app";
+    const [existingDemo] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, demoEmail))
+      .limit(1);
+
+    if (!existingDemo) {
+      const demoPassHash = await bcrypt.hash("twiggy-demo-2026", 10);
+      await db.transaction(async (tx) => {
+        const [demoUser] = await tx
+          .insert(users)
+          .values({
+            email: demoEmail,
+            passwordHash: demoPassHash,
+            name: "Aarav (Demo Judge)",
+            isEval: false,
+          })
+          .returning({ id: users.id });
+        if (demoUser) {
+          await tx.insert(profiles).values({
+            userId: demoUser.id,
+            address: "12 MG Road, Indiranagar, Bengaluru",
+            city: "Bengaluru",
+            diet: "veg",
+            allergens: ["peanut"],
+            defaultBudget: 500,
+          });
+        }
+      });
+    }
 
     console.log(
       `Seed OK: restaurants=${restaurantCount}, dishes=${dishCount}, closed=${closedCount}`,

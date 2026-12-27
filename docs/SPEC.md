@@ -45,9 +45,9 @@ Every requirement from `AGENTS.md` tracked as a checkbox.
 - [x] `docs/SPEC.md` and `docs/STATUS.md`
 
 ## Goals (G1–G3)
-- [ ] **G1** Streaming replies with readable tool trace
+- [x] **G1** Streaming replies with readable tool trace
 - [ ] **G2** Preference memory ("your usual from X?")
-- [ ] **G3** Live order tracking pushed into the chat
+- [x] **G3** Live order tracking pushed into the chat
 
 ## Bonus (must work live)
 - [ ] Voice in and out
